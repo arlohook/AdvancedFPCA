@@ -12,8 +12,6 @@ library(viridis)
 
 # read in data
 
-setwd("./Claude Copy")
-
 Gait120 = readRDS("Gait120.rds")
 
 Meta = Gait120$Meta
@@ -133,15 +131,7 @@ source("mmfpca.R")
 
 mlmvfpca = mmfpca(fdlist = Metrics.fd, id = Meta$Subject)
 
-# look at skree plots
 
-par(mfrow = c(2,3))
-plot(cumsum(uni.fpca$Hip$values[1:5]))
-plot(cumsum(mv.fpca$values/sum(mv.fpca$values)))
-plot(cumsum(ml.uni.fpca$Hip$evalues$level1/sum(ml.uni.fpca$Hip$evalues$level1)))
-plot(cumsum(ml.uni.fpca$Hip$evalues$level2/sum(ml.uni.fpca$Hip$evalues$level2)))
-plot(mlmvfpca$eigenvalues$Between[1:5])
-plot(mlmvfpca$eigenvalues$Within[1:5])
 
 # extract all eigen functions for plotting
 
@@ -480,20 +470,10 @@ PC2 = ggplot(filter(master, Component %in% c("PC2_Pos", "PC2_Neg", "Mu")),
   facet_grid(rows = vars(Metric), cols = vars(Type), scales = 'free')
 PC2
 
-PC3 = ggplot(filter(master, Component %in% c("PC3_Pos", "PC3_Neg", "Mu")), 
-             aes(x = t, y = Value, colour = Component))+
-  geom_line()+
-  theme_light()+
-  labs(x = "Proportion of Gait Cycle", y = "Degrees Flexion")+
-  scale_colour_manual(values = c(Mu = 'black', PC3_Pos = "red", PC3_Neg = "blue"))+
-  scale_x_continuous(labels = c(0, 0.5, 1), breaks = c(0, 0.5, 1))+
-  theme(legend.position = 'none')+
-  facet_grid(rows = vars(Metric), cols = vars(Type), scales = 'free')
-PC3
 
 ggsave("PCA - Figure 2.jpg", PC1, dpi = 300, height = 18, width = 22, units = 'cm')
 ggsave("PCA - Figure 3.jpg", PC2, dpi = 300, height = 18, width = 22, units = 'cm')
-ggsave("PCA - Figure 5.jpg", PC3, dpi = 300, height = 18, width = 22, units = 'cm')
+
 
 
 # extract variable contributions
@@ -534,31 +514,10 @@ mlmv.con = c(sum(mlmvfpca$eigenvalues$Between), sum(mlmvfpca$eigenvalues$Within)
 lvl.con = round(rbind(ml.con, mlmv.con), 2)
 lvl.con
 
-# score plots
+# extract PC contributions for single-level models
 
-mvbetsc = left_join(data.frame("Subject" = levels(Meta$Subject), "FPC1" = mlmvfpca$scores$Between[,1]), Meta)
-
-ggplot(mvbetsc, aes(x = Age, y = FPC1, colour = Subject))+
-  geom_point()+
-  theme_light()+
-  theme(legend.position = 'none')
-  labs(y = "FPC1 Between Score")
-
-mvwitsd = data.frame(Meta, "FPC1mv" = mv.fpca$scores[,1],  "FPC1W" = mlmvfpca$scores$Within[,1]) %>% group_by(Subject) %>% summarise("Age" = mean(Age), "SDPC1W" = sd(FPC1W), "SDPC1mv" = sd(FPC1mv))
-
-
-A = ggplot(mvwitsd, aes(x = Age, y = SDPC1mv, colour = Subject))+
-  geom_point()+
-  theme_light()+
-  theme(legend.position = 'none')+
-  labs(y = "FPC1 - Standard Deviation of Multivariate Scores")
-
-B = ggplot(mvwitsd, aes(x = Age, y = SDPC1W, colour = Subject))+
-  geom_point()+
-  theme_light()+
-  theme(legend.position = 'none')+
-  labs(y = "FPC1 - Standard Deviation of Multivariate Within Scores")
-
-C = A + B
-
-ggsave("PCA - Figure 4.jpg", C, dpi = 300, height = 12, width = 24, units = 'cm')
+pc.con = data.frame("Mulitvariate" = round(summary(mv.fpca)[2,1:2],2),
+                    "Hip" = round(uni.fpca$Hip$varprop[1:2],2),
+                    "Knee" = round(uni.fpca$Knee$varprop[1:2],2),
+                    "Ankle" = round(uni.fpca$Ankle$varprop[1:2], 2))
+pc.con
