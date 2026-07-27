@@ -503,13 +503,13 @@ ml.con = do.call(rbind, lapply(ml.uni.fpca, function(x){
   B = sum(x$evalues$level1)
   W = sum(x$evalues$level2)
   
-  con = c(B, W)/(B+W)*0.99
+  con = c(B, W)/(B+W+x$sigma2)
   
 }))
 
 
 
-mlmv.con = c(sum(mlmvfpca$eigenvalues$Between), sum(mlmvfpca$eigenvalues$Within))/(sum(mlmvfpca$eigenvalues$Between) + sum(mlmvfpca$eigenvalues$Within))*0.99
+mlmv.con = c(sum(mlmvfpca$eigenvalues$Between), sum(mlmvfpca$eigenvalues$Within))/(sum(mlmvfpca$eigenvalues$Between) + sum(mlmvfpca$eigenvalues$Within)+mlmvfpca$sigma)
 
 lvl.con = round(rbind(ml.con, mlmv.con), 2)
 lvl.con
